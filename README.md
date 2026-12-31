@@ -4,6 +4,7 @@ Android-app met draairaden die je zelf invult.
 
 - Eén groot invulveld: elke regel is een keuze. Een regel met `#` begint een groepje met een eigen kleur.
 - Per keuze een vinkje voor confetti, en keuzes aan- of uitzetten door erop te tikken.
+- Draaien met de knop, of door het rad rond te swipen: harder swipen is langer draaien.
 - Husselen: groepjes worden over het rad verspreid.
 - Kansen per keuze of per groepje, met schuifjes; een groter stuk valt vaker.
 - Bewaarde lijsten (de fruitlijst staat er al in) die je in elk rad kunt aanvinken.

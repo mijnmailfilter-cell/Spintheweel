@@ -73,6 +73,7 @@ input[type=text],textarea{border-color:#b8650b;box-shadow:inset 0 3px 8px #8a350
 .stand{position:absolute;left:17%;width:66%;bottom:-11.5%;z-index:-2;filter:drop-shadow(0 8px 8px #6b1d0088)}
 .gl{animation:blink 1s steps(1) infinite}.gl+.gl{animation-delay:-.5s}.turning .gl{animation-duration:.26s}.turning .gl+.gl{animation-delay:-.13s}
 @keyframes blink{0%{opacity:1}50%{opacity:.18}}
+#rad{touch-action:none;cursor:grab}#rad:active{cursor:grabbing}
 #rad,.hero .face{position:absolute;inset:9%;width:82%;height:82%}
 .gloss{position:absolute;inset:9%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 16%,#ffffff4d,#fff0 38%),radial-gradient(circle at 60% 105%,#0004,#0000 45%);box-shadow:inset 0 9px 16px #0009,inset 0 0 10px #0008}
 .pin{width:13%;margin-left:-6.5%;top:-5.5%;filter:drop-shadow(0 4px 4px #0009) drop-shadow(0 0 7px #fff3a0)}
@@ -242,7 +243,7 @@ function photo(){
   $('spin').classList.toggle('foto',!!cur.pic);cur.pic?$('spin').style.setProperty('--pic',`url(${cur.pic})`):$('spin').style.removeProperty('--pic');$('spin').setAttribute('aria-label','Draai');
   $('spin2').hidden=!cur.pic;$('nopic').hidden=!cur.pic;$('pic').textContent=cur.pic?'Andere foto':'Foto in het midden';$('err').textContent='';
 }
-function play(){won=null;rot=0;$('rad').style.transform='';$('title').textContent=cur.name||'Rad zonder naam';$('msg').textContent='Druk op Draai';$('win').textContent='';$('off').hidden=true;photo();list();wheel()}
+function play(){won=null;rot=0;$('rad').style.transform='';$('title').textContent=cur.name||'Rad zonder naam';$('msg').textContent='Druk op Draai of zwiep het rad rond';$('win').textContent='';$('off').hidden=true;photo();list();wheel()}
 const allc=()=>$('allc').textContent=cur.items.every(x=>x.c)?'Confetti nergens':'Confetti bij alles';
 function list(){
   const o=live(),n=o.length,t=cur.items.length,kl=Object.fromEntries(o.map(x=>[x.i,x.k]));let g=-1;
@@ -261,14 +262,20 @@ function tick(){
 }
 function rand(n){const u=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n}
 function pick(o){let v=rand(o.reduce((t,x)=>t+x.p,0));return o.findIndex(x=>(v-=x.p)<0)}
-$('spin').onclick=$('spin2').onclick=()=>{
+const slice=o=>v=>{const d=((-v)%360+360)%360;return o.findIndex(x=>d<x.b)};
+// v = vaart van een swipe in graden per ms (min = linksom); zonder v is het de knop.
+// De uitkomst wordt altijd eerlijk geloot; de swipe bepaalt richting, aantal rondjes en duur.
+function spin(v){
   if(busy)return;const o=live();if(!o.length)return;
   // Een winnaar die vanzelf verdwijnt, gaat pas nu van het getekende rad: zo zie je de uitslag kloppen.
   wheel();scrollTo({top:0,behavior:'smooth'});
-  const w=cur,k=pick(o),x0=o[k],goal=-(x0.a+x0.b)/2+(Math.random()-.5)*(x0.b-x0.a)*.7,from=rot,to=rot+2160+(((goal-rot)%360)+360)%360;
-  const T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:5000;
+  const w=cur,k=pick(o),x0=o[k],goal=-(x0.a+x0.b)/2+(Math.random()-.5)*(x0.b-x0.a)*.7,from=rot,dir=v<0?-1:1,rest=((dir*(goal-rot))%360+360)%360;
+  let dist=2160+rest,ms=5000;
+  if(v){const q=Math.min(3,Math.abs(v)),t=2400+q*1400;dist=Math.max(0,Math.round((q*t/4-180)/360))*360+rest;if(dist<120)dist+=360;ms=Math.max(1500,Math.min(4*dist/q,t*1.6))}
+  const to=from+dir*dist;
+  const T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:ms;
   busy=true;$('wh').classList.add('turning');$('win').classList.remove('pop');won=null;$('off').hidden=true;$('win').textContent='';$('msg').textContent='Het rad draait…';$('spin').disabled=$('spin2').disabled=true;
-  const at=v=>{const d=((-v)%360+360)%360;return o.findIndex(x=>d<x.b)};
+  const at=slice(o);
   let t0,last=at(from),lt=0;
   const step=t=>{
     if(cur!==w||view!=='play'){busy=false;$('wh').classList.remove('turning');if(view==='play')list();return}
@@ -282,7 +289,27 @@ $('spin').onclick=$('spin2').onclick=()=>{
     if(cur.auto){x.off=true;save();$('msg').textContent+=' (is nu van het rad)'}else $('off').hidden=false;
     list();
   };requestAnimationFrame(step);
-};
+}
+$('spin').onclick=$('spin2').onclick=()=>spin();
+// Swipen: het rad volgt de vinger en draait door als je met genoeg vaart loslaat.
+{
+  const el=$('rad');let d=null;
+  const ang=e=>{const b=$('wh').getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
+  el.onpointerdown=e=>{if(busy||d||!live().length)return;try{el.setPointerCapture(e.pointerId)}catch(_){}d={id:e.pointerId,a:ang(e),sum:0,go:false,log:[[e.timeStamp,0]]}};
+  el.onpointermove=e=>{
+    if(!d||e.pointerId!==d.id||busy)return;
+    const a=ang(e);let x=a-d.a;x-=360*Math.round(x/360);d.a=a;d.sum+=x;
+    if(!d.go){if(Math.abs(d.sum)<3)return;d.go=true;x=d.sum;won=null;wheel();d.at=slice(live());$('win').textContent='';$('off').hidden=true;$('msg').textContent='Geef het rad een zwieper!'}
+    const was=d.at(rot);rot+=x;el.style.transform=`rotate(${rot}deg)`;if(d.at(rot)!==was)tick();
+    d.log.push([e.timeStamp,d.sum]);while(d.log.length>2&&e.timeStamp-d.log[0][0]>90)d.log.shift();
+  };
+  el.onpointerup=e=>{
+    if(!d||e.pointerId!==d.id)return;const q=d;d=null;if(!q.go||busy||view!=='play')return;
+    const [t,s]=q.log[0],dt=e.timeStamp-t,v=dt>0&&dt<250?(q.sum-s)/Math.max(dt,16):0;
+    if(Math.abs(v)>.06)spin(v);else $('msg').textContent='Iets harder zwiepen, dan gaat hij draaien';
+  };
+  el.onpointercancel=e=>{if(d&&e.pointerId===d.id)d=null};
+}
 function confetti(){
   const c=$('fx'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');
   for(let i=0;i<170;i++){const l=i%2;bits.push({x:l?-10:W+10,y:H*.55,vx:(l?1:-1)*(2+Math.random()*W/45),vy:-6-Math.random()*H/55,r:Math.random()*6,s:6+Math.random()*7,c:['#d81e6b','#1f78c8','#ff8a1f','#38a01f','#7a3fd0','#ffffff','#12b5a8'][i%7]})}
