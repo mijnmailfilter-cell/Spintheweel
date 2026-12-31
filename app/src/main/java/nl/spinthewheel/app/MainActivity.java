@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowInsets;
@@ -30,9 +31,10 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setDecorFitsSystemWindows(false);
 
-        int geel = Color.parseColor("#FFD23F");
+        int geel = Color.parseColor("#FFC02B");
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(geel);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{geel, Color.parseColor("#FFA31F"), Color.parseColor("#FF741A")}));
         web = new WebView(this);
         web.setBackgroundColor(geel);
         root.addView(web, new FrameLayout.LayoutParams(

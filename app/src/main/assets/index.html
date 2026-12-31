@@ -49,10 +49,47 @@ dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:a
 #dlg #no,#crop #cno{background:#f1ecf5}
 #cv{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:12px auto;border-radius:50%;border:5px solid #2b1747;touch-action:none;cursor:grab}
 #zoom{width:100%;height:44px;accent-color:#d81e6b}
+/* --- Stijl: gouden prijzenrad in stralend licht --- */
+body{background:#ffc02b}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 50% 270px,#fffbd6 0,#ffe873 130px,#ffc83700 430px),linear-gradient(#ffc02b,#ffa31f 55%,#ff741a)}
+#bg i{position:absolute;left:50%;top:270px;width:1500px;height:1500px;margin:-750px;border-radius:50%;background:repeating-conic-gradient(#fff8c400 0 5deg,#fffbd9b0 9deg,#fff8c400 13deg 17deg,#fff3a870 20deg,#fff8c400 24deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 18%,#0008 45%,#0000 92%);mask:radial-gradient(closest-side,#000 18%,#0008 45%,#0000 92%);animation:turn 120s linear infinite}
+#bg b{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(#fff,#fff6b0 35%,#fff6b000 70%);animation:twinkle var(--t) ease-in-out infinite alternate}
+@keyframes turn{to{transform:rotate(360deg)}}@keyframes twinkle{from{opacity:.15;transform:scale(.6)}to{opacity:1}}
+h1,#win{color:#fff;text-shadow:-2px -2px 0 #6b1d00,2px -2px 0 #6b1d00,-2px 2px 0 #6b1d00,2px 2px 0 #6b1d00,0 -3px 0 #6b1d00,3px 0 0 #6b1d00,-3px 0 0 #6b1d00,0 5px 0 #6b1d00,0 9px 12px #6b1d0066;letter-spacing:.5px}
+#home h1{font-size:46px;text-align:center}#home p{text-align:center}#off{margin-top:18px}.res{min-height:130px}
+button{background:linear-gradient(#fff,#fff3d6);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #eec98a,0 4px 10px #8a350040}
+.go{background:linear-gradient(#ff7aa8,#e8206f 48%,#c50f58 52%,#dc2472);text-shadow:0 2px 2px #7a0636;box-shadow:inset 0 2px 0 #ffc0d6,inset 0 -4px 0 #940a42,0 4px 0 #7a0636,0 10px 18px #8a350070;font-size:24px;min-height:58px}
+.list,.card,dialog{background:linear-gradient(#fff,#fff8e8);box-shadow:inset 0 2px 0 #fff,0 6px 18px #8a350050}
+.card{border:0}.it button,.it button:active{background:none;box-shadow:none}
+input[type=text],textarea{border-color:#b8650b;box-shadow:inset 0 3px 8px #8a350030}
+.card i{width:68px;height:68px;border:0;box-shadow:inset 0 0 0 5px #e5a21f,inset 0 0 0 6px #7a4300,inset 0 6px 12px #0006,0 3px 8px #8a350080}
+.wheel{background:none;box-shadow:none;padding:0;margin:26px auto 14%;isolation:isolate;border-radius:0}
+.wheel::before{content:"";position:absolute;inset:1.5%;border-radius:50%;box-shadow:0 18px 34px #6b1d0099,0 0 60px 14px #fffbd0c0;z-index:-1}
+.wheel>svg.r{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stand{position:absolute;left:17%;width:66%;bottom:-11.5%;z-index:-2;filter:drop-shadow(0 8px 8px #6b1d0088)}
+.gl{animation:blink 1s steps(1) infinite}.gl+.gl{animation-delay:-.5s}.turning .gl{animation-duration:.26s}.turning .gl+.gl{animation-delay:-.13s}
+@keyframes blink{0%{opacity:1}50%{opacity:.18}}
+#rad,.hero .face{position:absolute;inset:9%;width:82%;height:82%}
+.gloss{position:absolute;inset:9%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 16%,#ffffff4d,#fff0 38%),radial-gradient(circle at 60% 105%,#0004,#0000 45%);box-shadow:inset 0 9px 16px #0009,inset 0 0 10px #0008}
+.pin{width:13%;margin-left:-6.5%;top:-5.5%;filter:drop-shadow(0 4px 4px #0009) drop-shadow(0 0 7px #fff3a0)}
+#rad text{paint-order:stroke;stroke:#0007;stroke-width:2.4px;stroke-linejoin:round}
+#spin{width:23%;height:23%;border:clamp(6px,2vw,9px) solid transparent;color:#fff;text-shadow:0 2px 3px #000;background:var(--pic,radial-gradient(circle at 38% 28%,#8b63d9,#3c1d86 55%,#1c0b4a)) center/cover padding-box,conic-gradient(#fff6c9,#c47d12,#ffe58f,#8a4f07,#fff2b8,#d9971f,#7a4300,#ffe58f,#fff6c9) border-box;box-shadow:0 5px 12px #000a,0 0 0 2px #5c3200,inset 0 3px 8px #0009}
+#spin:active{transform:scale(.95)}
+#win.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.2);opacity:0}}
+.hero{width:210px;margin:20px auto 44px}.hero .face{border-radius:50%;background:conic-gradient(from -22.5deg,#ff2d86 0 45deg,#ffc400 0 90deg,#1490ff 0 135deg,#35b01c 0 180deg,#8a45ff 0 225deg,#00b3a1 0 270deg,#ff2636 0 315deg,#ff8400 0)}
+.hero .cap{position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fffbe0,#efb02c 45%,#8a4f07);box-shadow:0 4px 8px #0009}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style></head><body>
-<canvas id="fx"></canvas>
+<div id="bg" aria-hidden="true"><i></i></div><canvas id="fx"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbdc"/><stop offset=".2" stop-color="#f3b62f"/><stop offset=".42" stop-color="#8f5206"/><stop offset=".58" stop-color="#ffe796"/><stop offset=".8" stop-color="#b8740f"/><stop offset="1" stop-color="#fff0b0"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#a9b2bc"/><stop offset=".45" stop-color="#f6f9fb"/><stop offset=".65" stop-color="#6d7681"/><stop offset="1" stop-color="#e6ebef"/></linearGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c98317"/><stop offset=".5" stop-color="#8a4c05"/><stop offset="1" stop-color="#5e2f02"/></linearGradient>
+<linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33211a"/><stop offset=".45" stop-color="#6d5140"/><stop offset=".5" stop-color="#2a1711"/><stop offset="1" stop-color="#0f0705"/></linearGradient>
+<linearGradient id="arrow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d9820c"/></linearGradient>
+<radialGradient id="lamp"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff7b8"/><stop offset=".45" stop-color="#ffe066" stop-opacity=".75"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs></svg>
 
-<main id="home"><h1>Spin the wheel</h1><p>Kies een rad of maak er zelf een.</p>
+<main id="home"><h1>Spin the wheel</h1><div class="wheel hero" aria-hidden="true"><div class="face"></div><div class="gloss"></div><div class="cap"></div></div><p>Kies een rad of maak er zelf een.</p>
 <button class="go" id="new">Nieuw leeg rad</button><div id="cards"></div></main>
 
 <main id="edit" hidden><div class="bar"><h1>Rad invullen</h1><button id="done">Klaar</button></div>
@@ -63,8 +100,7 @@ dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:a
 <p id="n"></p><button id="keep">Deze lijst bewaren</button><p>Tip: begin een regel met # voor een groepje met een eigen kleur, zoals # Toetjes.</p></main>
 
 <main id="play" hidden><div class="bar"><h1 id="title"></h1><button id="toedit">Aanpassen</button></div>
-<div class="wheel"><svg class="pin" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52 4 20a18 18 0 1 1 36 0Z" fill="#fff" stroke="#2b1747" stroke-width="4"/></svg>
-<svg id="rad" viewBox="-200 -200 400 400" aria-hidden="true"></svg><button id="spin">Draai</button></div>
+<div class="wheel" id="wh"><svg id="rad" viewBox="-200 -200 400 400" aria-hidden="true"></svg><div class="gloss"></div><button id="spin">Draai</button></div>
 <button class="go" id="spin2">Draai</button>
 <div class="res"><div aria-live="polite"><p id="msg"></p><div class="big" id="win"></div></div><button id="off" hidden>Haal van het rad</button></div>
 <div class="row" style="margin:12px 0 8px"><button id="mix">Husselen</button><button id="sort">Op volgorde</button></div>
@@ -86,8 +122,8 @@ dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:a
 
 <script>{
 const $=i=>document.getElementById(i);
-const G=['#5f6b76','#1f78c8','#5a41c4','#b0269b','#c9252b','#b85400','#0b7f78','#3a7d1e'];
-const R=['#d81e6b','#c94f00','#1f78c8','#3a7d1e','#7a3fd0','#0b7f78','#c9252b','#a86400'];
+const G=['#7f90a3','#1490ff','#7446ff','#e326c4','#ff2636','#ff8a00','#00b3a1','#35b01c'];
+const R=['#ff2d86','#ff8400','#1490ff','#35b01c','#8a45ff','#00b3a1','#ff2636','#f2b200'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const START=[['Common','Rocket 🚀,Spin,Blade,Spring,Bomb,Smoke,Spike'],['Uncommon','Flame,Ice,Sand,Dark,Eagle'],['Rare','Diamond,Light,Rubber,Ghost,Magma'],
 ['Legendary','Quake,Buddha,Love,Creation,Spider,Sound,Phoenix,Portal,Lightning,Pain,Blizzard'],
@@ -134,6 +170,19 @@ function shuffle(w){
   if(best)w.items.forEach((x,i)=>x.r=best[i]);
 }
 
+{
+  const at=(k,n)=>{const a=k*2*Math.PI/n;return `cx="${(221*Math.sin(a)).toFixed(1)}" cy="${(-221*Math.cos(a)).toFixed(1)}"`},all=[...Array(28).keys()];
+  const svg=(c,b)=>`<svg class="r ${c}" viewBox="-244 -244 488 488" aria-hidden="true">${b}</svg>`;
+  const glow=h=>svg('gl',all.filter(k=>k%2===h).map(k=>`<circle ${at(k,28)} r="19" fill="url(#lamp)"/>`).join(''));
+  const extra=`<svg class="stand" viewBox="0 0 330 90" aria-hidden="true"><path d="M95 0h140c0 30 12 44 34 52H61C83 44 95 30 95 0Z" fill="url(#foot)"/><rect x="28" y="48" width="274" height="36" rx="10" fill="url(#foot)"/><rect x="28" y="48" width="274" height="5" rx="2.5" fill="url(#gold)"/></svg>`
+    +svg('','<g fill="none"><circle r="221" stroke="url(#band)" stroke-width="32"/><circle r="238" stroke="url(#chrome)" stroke-width="9"/><circle r="232.500" stroke="#4a2500" stroke-width="1.500"/><circle r="205" stroke="url(#gold)" stroke-width="10"/><circle r="210.500" stroke="#4a2500" stroke-width="1.500"/><circle r="199.500" stroke="#3a1c00" stroke-width="2"/></g>'+all.map(k=>`<circle ${at(k,28)} r="6" fill="#ffd98a" stroke="#4a2500" stroke-width="1.500"/>`).join(''))
+    +glow(0)+glow(1)
+    +`<svg class="pin" viewBox="0 0 60 92" aria-hidden="true"><path d="M30 90 6 50h11C6 44 3 34 3 28a27 26 0 0 1 54 0c0 6-3 16-14 22h11Z" fill="url(#arrow)" stroke="#6b3200" stroke-width="3" stroke-linejoin="round"/><path d="m30 12 5 10 11 1.500-8 7.500 2 11-10-5-10 5 2-11-8-7.500L25 22Z" fill="#fff" stroke="#d9820c" stroke-width="1.500"/></svg>`;
+  document.querySelectorAll('.wheel').forEach(w=>w.insertAdjacentHTML('beforeend',extra));
+  // Vaste plekjes voor de twinkelingen, zodat ze bij elke start hetzelfde staan.
+  $('bg').insertAdjacentHTML('beforeend',[...Array(26).keys()].map(k=>`<b style="left:${(k*61.8)%100}%;top:${(k*37.3+4)%96}%;--s:${8+k*7%15}px;--t:${1.4+k*3%7/3}s"></b>`).join(''));
+}
+const shade=(h,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(f>0?v+(255-v)*f:v*(1+f)).toString(16).padStart(2,'0')}).join('');
 function show(v){view=v;bits=[];for(const k of ['home','edit','play'])$(k).hidden=k!==v;scrollTo(0,0);({home,edit,play})[v]()}
 function home(){
   cur=null;
@@ -178,14 +227,15 @@ function typed(){
 function leave(){if(cur&&cur.text!==was&&cur.mix){shuffle(cur);save()}if(cur&&!cur.name&&!cur.items.length&&!cur.pic){S.w=S.w.filter(w=>w!==cur);save();cur=null}show(cur&&cur.items.length?'play':'home')}
 const pt=(d,r)=>{const a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
 function wheel(){
-  const o=live(),n=o.length,room=cur.pic?108:134;
+  const o=live(),n=o.length,room=cur.pic?96:136;
   const cut=(s,fs)=>{const c=Array.from(s),m=Math.max(3,Math.floor(room/(fs*.56)));return esc(c.length>m?c.slice(0,m-1).join('')+'…':s)};
-  $('rad').innerHTML=n<2?`<circle r="200" fill="${n?o[0].k:'#8b7f97'}"/>${n?`<text y="-110" text-anchor="middle" font-size="19">${cut(o[0].n,19)}</text>`:''}`:
-  o.map((x,i)=>{const w=x.b-x.a,fs=Math.min(19,w*1.84),d=`M0 0L${pt(x.a,200)}A200 200 0 ${w>180?1:0} 1 ${pt(x.b,200)}Z`;
-    return `<path class="s" d="${d}" fill="${x.k}" stroke="#fff" stroke-width="${n>80?.4:1.5}"/>`+(x.g>=0&&i%2?`<path d="${d}" fill="#0003"/>`:'')+(fs<3?'':`<text font-size="${fs.toFixed(1)}" transform="rotate(${(x.a+x.b)/2-90}) translate(190 0)" text-anchor="end" dominant-baseline="central">${cut(x.n,fs)}</text>`)}).join('');
+  const cs=[...new Set(o.map(x=>x.k))],defs='<defs>'+cs.map((c,i)=>`<radialGradient id="s${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="200"><stop offset=".2" stop-color="${shade(c,-.45)}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.12)}"/></radialGradient>`).join('')+'</defs>',fill=x=>`url(#s${cs.indexOf(x.k)})`;
+  $('rad').innerHTML=defs+(n<2?`<circle r="200" fill="${n?fill(o[0]):'#8b7f97'}"/>${n?`<text y="-110" text-anchor="middle" font-size="19">${cut(o[0].n,19)}</text>`:''}`:
+  o.map((x,i)=>{const w=x.b-x.a,fs=Math.min(27,w*1.84,Math.max(11,room/.58/Array.from(x.n).length)),d=`M0 0L${pt(x.a,200)}A200 200 0 ${w>180?1:0} 1 ${pt(x.b,200)}Z`;
+    return `<path class="s" d="${d}" fill="${fill(x)}" stroke="#ffe9a0" stroke-width="${n>80?.4:1.4}"/>`+(x.g>=0&&i%2&&!cur.mix?`<path d="${d}" fill="#0003"/>`:'')+(fs<3?'':`<text font-size="${fs.toFixed(1)}" transform="rotate(${(x.a+x.b)/2-90}) translate(188 0)" style="stroke-width:${(fs*.16).toFixed(1)}px" text-anchor="end" dominant-baseline="central">${cut(x.n,fs)}</text>`)}).join(''));
 }
 function photo(){
-  $('spin').classList.toggle('foto',!!cur.pic);$('spin').style.backgroundImage=cur.pic?`url(${cur.pic})`:'';$('spin').setAttribute('aria-label','Draai');
+  $('spin').classList.toggle('foto',!!cur.pic);cur.pic?$('spin').style.setProperty('--pic',`url(${cur.pic})`):$('spin').style.removeProperty('--pic');$('spin').setAttribute('aria-label','Draai');
   $('spin2').hidden=!cur.pic;$('nopic').hidden=!cur.pic;$('pic').textContent=cur.pic?'Andere foto':'Foto in het midden';$('err').textContent='';
 }
 function play(){won=null;rot=0;$('rad').style.transform='';$('title').textContent=cur.name||'Rad zonder naam';$('msg').textContent='Druk op Draai';$('win').textContent='';$('off').hidden=true;photo();list();wheel()}
@@ -213,16 +263,16 @@ $('spin').onclick=$('spin2').onclick=()=>{
   wheel();scrollTo({top:0,behavior:'smooth'});
   const w=cur,k=pick(o),x0=o[k],goal=-(x0.a+x0.b)/2+(Math.random()-.5)*(x0.b-x0.a)*.7,from=rot,to=rot+2160+(((goal-rot)%360)+360)%360;
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:5000;
-  busy=true;won=null;$('off').hidden=true;$('win').textContent='';$('msg').textContent='Het rad draait…';$('spin').disabled=$('spin2').disabled=true;
+  busy=true;$('wh').classList.add('turning');$('win').classList.remove('pop');won=null;$('off').hidden=true;$('win').textContent='';$('msg').textContent='Het rad draait…';$('spin').disabled=$('spin2').disabled=true;
   const at=v=>{const d=((-v)%360+360)%360;return o.findIndex(x=>d<x.b)};
   let t0,last=at(from),lt=0;
   const step=t=>{
-    if(cur!==w||view!=='play'){busy=false;if(view==='play')list();return}
+    if(cur!==w||view!=='play'){busy=false;$('wh').classList.remove('turning');if(view==='play')list();return}
     t0=t0??t;const p=Math.min(1,(t-t0)/T);rot=from+(to-from)*(1-Math.pow(1-p,4));
     $('rad').style.transform=`rotate(${rot}deg)`;
     const s=at(rot);if(s!==last&&t-lt>45){tick();lt=t}last=s;
     if(p<1)return requestAnimationFrame(step);
-    rot=to%360;busy=false;won=o[k].i;const x=cur.items[won];
+    rot=to%360;busy=false;$('wh').classList.remove('turning');$('win').classList.add('pop');won=o[k].i;const x=cur.items[won];
     $('msg').textContent=x.g>=0?cur.groups[x.g]:'Het is geworden:';$('win').textContent=x.n;
     if(x.c)confetti();
     if(cur.auto){x.off=true;save();$('msg').textContent+=' (is nu van het rad)'}else $('off').hidden=false;
