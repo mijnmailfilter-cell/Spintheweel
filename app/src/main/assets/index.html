@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .card i{flex:none;width:60px;height:60px;border-radius:50%;border:4px solid #2b1747}
 .card b{display:block;font:400 22px/1.1 Lilita,sans-serif;overflow-wrap:anywhere}
 input[type=text],textarea{width:100%;border:3px solid #2b1747;border-radius:16px;background:#fff;padding:12px 14px}
-textarea{display:block;height:46vh;min-height:180px;font-size:19px;line-height:1.6;resize:none}
+textarea{display:block;height:40vh;min-height:180px;font-size:19px;line-height:1.6;resize:none}
 label.f{display:block;margin:12px 0 4px}
 .wheel{position:relative;width:min(100%,460px);aspect-ratio:1;margin:22px auto 18px;border-radius:50%;background:#2b1747;padding:3%;box-shadow:0 8px 0 #d9a400}
 #rad{display:block;width:100%;height:100%;border-radius:50%;will-change:transform}
@@ -34,14 +34,17 @@ label.f{display:block;margin:12px 0 4px}
 .sw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
 input[type=checkbox]{flex:none;width:28px;height:28px;margin:0;accent-color:#d81e6b}
 .list{background:#fff;border-radius:20px;padding:6px 14px;margin-top:8px}
-.it{display:flex;align-items:center;border-bottom:1px solid #eadfc0}.it:last-child{border:0}
+.it{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid #eadfc0}.it:last-child{border:0}
 .it button{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 0;background:none;overflow-wrap:anywhere}
 .it button::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:var(--c)}
 .it.off button{text-decoration:line-through;color:#75697f}.it.off button::before{background:#cfc8d6}
+.od{display:flex;align-items:center;gap:10px;width:100%;padding-bottom:6px}.od input{flex:1;height:36px;accent-color:#d81e6b}.od span{width:112px}
+.hd .od{padding:0}.ls{display:flex;align-items:center;gap:8px}.ls .sw{flex:1;overflow-wrap:anywhere}.ls+.ls{border-top:1px solid #eadfc0}.ls button{background:#f1ecf5;min-height:44px;margin:4px 0}
+#ltxt{height:34vh}#lno,#ldel{background:#f1ecf5}
 .it label{display:grid;place-items:center;width:64px;height:48px}
-.lh{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:22px}.lh h2{margin:0}
+.lh{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:22px}.lh h2{margin:0}.lh>span{flex:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
-dialog{border:0;border-radius:20px;padding:20px;max-width:380px;width:92%;color:inherit}dialog::backdrop{background:#2b1747b0}
+dialog{max-height:92vh;overflow:auto;border:0;border-radius:20px;padding:20px;max-width:380px;width:92%;color:inherit}dialog::backdrop{background:#2b1747b0}
 dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:auto}
 #dlg #no,#crop #cno{background:#f1ecf5}
 #cv{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:12px auto;border-radius:50%;border:5px solid #2b1747;touch-action:none;cursor:grab}
@@ -54,25 +57,30 @@ dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:a
 
 <main id="edit" hidden><div class="bar"><h1>Rad invullen</h1><button id="done">Klaar</button></div>
 <label class="f" for="name">Naam van het rad</label><input type="text" id="name" maxlength="60" placeholder="Bijvoorbeeld: Wat eten we?" autocomplete="off">
+<p style="margin-top:14px">Bewaarde lijsten: vink aan om ze erin te zetten</p><div class="list" id="lists"></div><button id="refruit" style="margin-top:8px">Fruitlijst terugzetten</button>
 <label class="f" for="txt">Keuzes, elke regel is er één</label>
 <textarea id="txt" placeholder="Pizza&#10;Pannenkoeken&#10;Friet" autocapitalize="sentences"></textarea>
-<p id="n"></p><p>Tip: begin een regel met # voor een groepje met een eigen kleur, zoals # Toetjes.</p></main>
+<p id="n"></p><button id="keep">Deze lijst bewaren</button><p>Tip: begin een regel met # voor een groepje met een eigen kleur, zoals # Toetjes.</p></main>
 
 <main id="play" hidden><div class="bar"><h1 id="title"></h1><button id="toedit">Aanpassen</button></div>
 <div class="wheel"><svg class="pin" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52 4 20a18 18 0 1 1 36 0Z" fill="#fff" stroke="#2b1747" stroke-width="4"/></svg>
 <svg id="rad" viewBox="-200 -200 400 400" aria-hidden="true"></svg><button id="spin">Draai</button></div>
 <button class="go" id="spin2">Draai</button>
 <div class="res"><div aria-live="polite"><p id="msg"></p><div class="big" id="win"></div></div><button id="off" hidden>Haal van het rad</button></div>
+<div class="row" style="margin:12px 0 8px"><button id="mix">Husselen</button><button id="sort">Op volgorde</button></div>
 <label class="sw"><input type="checkbox" id="auto">Winnaar gaat vanzelf van het rad</label>
 <label class="sw"><input type="checkbox" id="snd">Tikgeluid en trillen</label>
 <div class="row" style="margin-top:8px"><button id="pic"></button><button id="nopic">Foto weghalen</button><input type="file" id="file" accept="image/*" hidden></div>
 <p id="err" role="alert"></p>
+<label class="sw"><input type="checkbox" id="odds">Kansen instellen</label><p id="oh">Schuif naar rechts voor meer kans. Een groter stuk van het rad valt vaker. Met het schuifje bij een groepje verander je het hele groepje.</p>
 <div class="lh"><div><h2>Keuzes</h2><span id="cnt"></span></div><span>Confetti</span></div>
 <div class="list" id="items"></div>
 <div class="row" style="margin-top:12px"><button id="allc"></button><button id="back">Alles terug op het rad</button></div>
-<div class="row" style="margin-top:28px"><button id="share">Lijst delen</button><button id="copy">Kopie maken</button><button id="del">Rad verwijderen</button></div></main>
+<div class="row" style="margin-top:28px"><button id="keep2">Lijst bewaren</button><button id="share">Lijst delen</button><button id="copy">Kopie maken</button><button id="del">Rad verwijderen</button></div></main>
 
 <dialog id="dlg"><h2>Rad verwijderen?</h2><p>Dit kun je niet terugdraaien.</p><div class="row"><button id="no">Houden</button><button class="go" id="yes">Verwijderen</button></div></dialog>
+<dialog id="ld"><h2 id="lh">Lijst bewaren</h2><label class="f" for="lname">Naam van de lijst</label><input type="text" id="lname" maxlength="60" autocomplete="off">
+<label class="f" for="ltxt">Keuzes, elke regel is er één</label><textarea id="ltxt"></textarea><p id="lmsg" role="status"></p><div class="row"><button id="lno">Annuleren</button><button class="go" id="lok">Bewaren</button></div><div class="row"><button id="ldel">Lijst weggooien</button></div></dialog>
 <dialog id="crop"><h2>Foto bijsnijden</h2><p>Schuif met je vinger, zoom met twee vingers of de balk.</p><canvas id="cv" width="512" height="512"></canvas>
 <input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><div class="row"><button id="cno">Annuleren</button><button class="go" id="cok">Gebruiken</button></div></dialog>
 
@@ -89,47 +97,92 @@ function parse(t,base=[]){
   const out=[],groups=[];let g=-1;
   for(let l of t.split('\n')){
     l=l.trim();if(!l)continue;
-    if(l[0]==='#'){const h=l.replace(/^#+\s*/,'');if(h){groups.push(h);g=groups.length-1}continue}
+    if(l[0]==='#'){const h=l.replace(/^#+\s*/,'');if(h){g=groups.indexOf(h);if(g<0)g=groups.push(h)-1}continue}
     l=l.replace(/^(\d+[.)]|[-•*])\s+/,'');if(l)out.push({n:l,g});
   }
+  const keep=(x,b)=>{x.c=b.c;x.off=b.off;x.o=b.o};
   const used=new Set(),hit=new Set();
-  out.forEach((x,k)=>{const i=base.findIndex((b,i)=>b.n===x.n&&!used.has(i));if(i>=0){used.add(i);hit.add(k);x.c=base[i].c;x.off=base[i].off}});
-  out.forEach((x,i)=>{if(!hit.has(i)&&base.length===out.length&&!used.has(i)){x.c=base[i].c;x.off=base[i].off}x.c=!!x.c;x.off=!!x.off});
+  out.forEach((x,k)=>{const i=base.findIndex((b,i)=>b.n===x.n&&!used.has(i));if(i>=0){used.add(i);hit.add(k);keep(x,base[i])}});
+  out.forEach((x,i)=>{if(!hit.has(i)&&base.length===out.length&&!used.has(i)){keep(x,base[i])}x.c=!!x.c;x.off=!!x.off;x.o=x.o||0});
   return {items:out,groups};
 }
 let bits=[],run=false;
 let S,cur=null,base=[],busy=false,won=null,rot=0,view='home';
 const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,7);
-const make=(name,text)=>({id:uid(),name,text,auto:false,...parse(text)});
+const make=(name,text)=>({id:uid(),name,text,auto:false,mix:true,odds:false,...parse(text)});
 try{S=JSON.parse(localStorage.getItem('rad'))}catch(e){}
-if(!S||!Array.isArray(S.w)){const w=make('Fruit draaien',START);w.items.forEach(x=>x.c=x.g===4);S={snd:true,w:[w]}}
+const fruit=()=>({id:'fruit',name:'Fruit',text:START,set:Object.fromEntries(parse(START).items.filter(x=>x.g===4).map(x=>[x.n,{c:true,o:0}]))});
+if(!S||!Array.isArray(S.w)||!Array.isArray(S.l))S={snd:true,w:[],l:[fruit()]};
 const save=()=>{try{localStorage.setItem('rad',JSON.stringify(S));return true}catch(e){return false}};
-const live=()=>cur.items.map((x,i)=>({...x,i})).filter(x=>!x.off);
-const col=(x,i,n)=>x.g>=0?G[x.g%8]:R[i===n-1&&n%8===1&&n>1?3:i%8];
-const color=(w,i)=>col(w.items[i],i,w.items.length);
+const KANS=['Heel zeldzaam','Zeldzaam','Normaal','Vaak','Heel vaak'];
+// De keuzes op het rad, in de volgorde van het rad, met hun gewicht (p) en kleur (k).
+function live(w=cur){
+  const o=w.items.map((x,i)=>({...x,i,p:w.odds?2**(x.o+2):4})).filter(x=>!x.off);
+  if(w.mix)o.sort((a,b)=>(a.r??1)-(b.r??1)||a.i-b.i);
+  let at=0;const sum=o.reduce((t,x)=>t+x.p,0),n=o.length;
+  o.forEach((x,k)=>{x.k=x.g>=0?G[x.g%8]:R[k===n-1&&n%8===1&&n>1?3:k%8];x.a=at/sum*360;at+=x.p;x.b=at/sum*360});
+  return o;
+}
+// Husselen: elke groep wordt over het rad verspreid; van 60 pogingen wint die met de minste gelijke buren.
+function shuffle(w){
+  w.mix=true;const by={};w.items.forEach(x=>(by[x.g]=by[x.g]||[]).push(x));let best=null,low=1e9;
+  for(let t=0;t<60&&low;t++){
+    for(const a of Object.values(by)){const s=Math.random();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}a.forEach((x,j)=>x.r=(j+s+(Math.random()-.5)*.8)/a.length)}
+    const o=live(w),bad=o.filter((x,i)=>x.g===o[(i+1)%o.length].g).length;
+    if(bad<low){low=bad;best=w.items.map(x=>x.r)}
+  }
+  if(best)w.items.forEach((x,i)=>x.r=best[i]);
+}
 
 function show(v){view=v;bits=[];for(const k of ['home','edit','play'])$(k).hidden=k!==v;scrollTo(0,0);({home,edit,play})[v]()}
 function home(){
   cur=null;
-  $('cards').innerHTML=S.w.map(w=>{const n=w.items.length,c=w.items.map((x,i)=>`${color(w,i)} ${i*360/n}deg ${(i+1)*360/n}deg`).join();
-    return `<button class="card" data-id="${w.id}"><i style="background:${w.pic?`url(${w.pic}) center/cover`:n?`conic-gradient(${c})`:'#eee'}"></i><span><b>${esc(w.name||'Rad zonder naam')}</b>${n===1?'1 keuze':n+' keuzes'}</span></button>`}).join('');
+  $('cards').innerHTML=S.w.map(w=>{const n=w.items.length,c=live(w).map(x=>`${x.k} ${x.a}deg ${x.b}deg`).join();
+    return `<button class="card" data-id="${w.id}"><i style="background:${w.pic?`url(${w.pic}) center/cover`:c?`conic-gradient(${c})`:'#eee'}"></i><span><b>${esc(w.name||'Rad zonder naam')}</b>${n===1?'1 keuze':n+' keuzes'}</span></button>`}).join('')||'<p style="margin-top:20px">Je hebt nog geen raden. In een nieuw rad kun je zo de fruitlijst aanvinken.</p>';
 }
-function edit(){base=cur?cur.items.map(x=>({...x})):[];$('name').value=cur?cur.name:'';$('txt').value=cur?cur.text:'';num();$('txt').focus()}
-function num(){const n=parse($('txt').value).items.length;$('n').textContent=n===1?'1 keuze':n+' keuzes'}
+let was='';
+function edit(){base=cur?cur.items.map(x=>({...x})):[];was=cur?cur.text:'';$('name').value=cur?cur.name:'';$('txt').value=was;num()}
+const names=t=>parse(t).items.map(x=>x.n);
+function lists(){
+  const h=new Set(names($('txt').value));
+  $('lists').hidden=!S.l.length;$('refruit').hidden=S.l.some(l=>l.id==='fruit');
+  $('lists').innerHTML=S.l.map(l=>{const a=names(l.text);return `<div class="ls"><label class="sw"><input type="checkbox" data-l="${l.id}"${a.length&&a.every(n=>h.has(n))?' checked':''}>${esc(l.name)} (${a.length})</label><button data-e="${l.id}" aria-label="${esc(l.name)} wijzigen">Wijzig</button></div>`}).join('');
+}
+// Een bewaarde lijst in het invulveld zetten of er weer uit halen.
+function use(l,on){
+  const t=$('txt').value,q=parse(l.text);
+  if(on){
+    const h=new Set(names(t)),miss=q.items.filter(x=>!h.has(x.n)),of=g=>miss.filter(x=>x.g===g).map(x=>x.n);
+    miss.forEach(x=>{if(!base.some(b=>b.n===x.n))base.push({n:x.n,off:false,c:false,o:0,...((l.set||{})[x.n])})});
+    // Losse keuzes bovenaan, anders vallen ze onder het laatste groepje.
+    $('txt').value=[...of(-1),t.trim(),...q.groups.flatMap((g,i)=>of(i).length?['# '+g,...of(i)]:[])].filter(Boolean).join('\n');
+    if(!$('name').value.trim())$('name').value=l.name;
+  }else{
+    const h=new Set(q.items.map(x=>x.n)),a=t.split('\n').filter(x=>x.trim()&&(x.trim()[0]==='#'||!h.has(names(x)[0])));
+    $('txt').value=a.filter((x,i)=>x.trim()[0]!=='#'||(a[i+1]&&a[i+1].trim()[0]!=='#')).join('\n');
+  }
+  typed();
+  if(on&&cur&&cur.items.some(x=>x.o))cur.odds=true,save();
+}
+let le=null;
+function openList(l,name,text){le=l;$('lh').textContent=l?'Lijst wijzigen':'Lijst bewaren';$('lname').value=name;$('ltxt').value=text;$('ldel').hidden=!l;$('ldel').textContent='Lijst weggooien';lcheck();$('ld').showModal()}
+const same=()=>S.l.find(l=>l!==le&&l.name.toLowerCase()===$('lname').value.trim().toLowerCase());
+function lcheck(){$('lok').disabled=!$('lname').value.trim()||!names($('ltxt').value).length;$('lmsg').textContent=same()?'Er is al een lijst met deze naam. Die wordt vervangen.':''}
+function num(){lists();const n=names($('txt').value).length;$('keep').disabled=!n;$('n').textContent=n===1?'1 keuze':n+' keuzes'}
 // Tijdens het typen wordt alles meteen bewaard.
 function typed(){
   const name=$('name').value.trim(),text=$('txt').value;num();
   if(!cur){if(!name&&!text.trim())return;cur=make('','');S.w.unshift(cur)}
   Object.assign(cur,{name,text},parse(text,base));save();
 }
-function leave(){if(cur&&!cur.name&&!cur.items.length&&!cur.pic){S.w=S.w.filter(w=>w!==cur);save();cur=null}show(cur&&cur.items.length?'play':'home')}
+function leave(){if(cur&&cur.text!==was&&cur.mix){shuffle(cur);save()}if(cur&&!cur.name&&!cur.items.length&&!cur.pic){S.w=S.w.filter(w=>w!==cur);save();cur=null}show(cur&&cur.items.length?'play':'home')}
 const pt=(d,r)=>{const a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
 function wheel(){
-  const o=live(),n=o.length,a=360/(n||1),fs=Math.min(19,1181/(n||1)*.56),room=cur.pic?108:134;
-  const cut=s=>{const c=Array.from(s),m=Math.max(3,Math.floor(room/(fs*.56)));return esc(c.length>m?c.slice(0,m-1).join('')+'…':s)};
-  $('rad').innerHTML=n<2?`<circle r="200" fill="${n?color(cur,o[0].i):'#8b7f97'}"/>${n?`<text y="-110" text-anchor="middle" font-size="19">${cut(o[0].n)}</text>`:''}`:
-  o.map((x,k)=>{const d=`M0 0L${pt(k*a,200)}A200 200 0 0 1 ${pt((k+1)*a,200)}Z`;
-    return `<path class="s" d="${d}" fill="${col(x,k,n)}" stroke="#fff" stroke-width="${n>80?.4:1.5}"/>`+(x.g>=0&&k%2?`<path d="${d}" fill="#0003"/>`:'')+(fs<4?'':`<text font-size="${fs.toFixed(1)}" transform="rotate(${(k+.5)*a-90}) translate(190 0)" text-anchor="end" dominant-baseline="central">${cut(x.n)}</text>`)}).join('');
+  const o=live(),n=o.length,room=cur.pic?108:134;
+  const cut=(s,fs)=>{const c=Array.from(s),m=Math.max(3,Math.floor(room/(fs*.56)));return esc(c.length>m?c.slice(0,m-1).join('')+'…':s)};
+  $('rad').innerHTML=n<2?`<circle r="200" fill="${n?o[0].k:'#8b7f97'}"/>${n?`<text y="-110" text-anchor="middle" font-size="19">${cut(o[0].n,19)}</text>`:''}`:
+  o.map((x,i)=>{const w=x.b-x.a,fs=Math.min(19,w*1.84),d=`M0 0L${pt(x.a,200)}A200 200 0 ${w>180?1:0} 1 ${pt(x.b,200)}Z`;
+    return `<path class="s" d="${d}" fill="${x.k}" stroke="#fff" stroke-width="${n>80?.4:1.5}"/>`+(x.g>=0&&i%2?`<path d="${d}" fill="#0003"/>`:'')+(fs<3?'':`<text font-size="${fs.toFixed(1)}" transform="rotate(${(x.a+x.b)/2-90}) translate(190 0)" text-anchor="end" dominant-baseline="central">${cut(x.n,fs)}</text>`)}).join('');
 }
 function photo(){
   $('spin').classList.toggle('foto',!!cur.pic);$('spin').style.backgroundImage=cur.pic?`url(${cur.pic})`:'';$('spin').setAttribute('aria-label','Draai');
@@ -138,11 +191,12 @@ function photo(){
 function play(){won=null;rot=0;$('rad').style.transform='';$('title').textContent=cur.name||'Rad zonder naam';$('msg').textContent='Druk op Draai';$('win').textContent='';$('off').hidden=true;photo();list();wheel()}
 const allc=()=>$('allc').textContent=cur.items.every(x=>x.c)?'Confetti nergens':'Confetti bij alles';
 function list(){
-  const n=live().length,t=cur.items.length;let g=-1;
-  $('items').innerHTML=cur.items.map((x,i)=>{const h=x.g!==g&&x.g>=0?`<h2>${esc(cur.groups[x.g])}</h2>`:'';g=x.g;
-    return h+`<div class="it${x.off?' off':''}" style="--c:${color(cur,i)}"><button data-i="${i}" aria-pressed="${!x.off}">${esc(x.n)}</button><label><input type="checkbox" data-c="${i}" aria-label="Confetti bij ${esc(x.n)}"${x.c?' checked':''}></label></div>`}).join('');
+  const o=live(),n=o.length,t=cur.items.length,kl=Object.fromEntries(o.map(x=>[x.i,x.k]));let g=-1;
+  const od=(v,a,l)=>cur.odds?`<div class="od"><input type="range" min="-2" max="2" step="1" value="${v}" ${a} aria-label="Kans voor ${esc(l)}"><span>${KANS[v+2]}</span></div>`:'';
+  $('items').innerHTML=cur.items.map((x,i)=>{const h=x.g!==g&&x.g>=0?`<div class="hd"><h2>${esc(cur.groups[x.g])}</h2>${od(x.o,`data-go="${x.g}"`,'heel '+cur.groups[x.g])}</div>`:'';g=x.g;
+    return h+`<div class="it${x.off?' off':''}" style="--c:${kl[i]||'#cfc8d6'}"><button data-i="${i}" aria-pressed="${!x.off}">${esc(x.n)}</button><label><input type="checkbox" data-c="${i}" aria-label="Confetti bij ${esc(x.n)}"${x.c?' checked':''}></label>${od(x.o,`data-o="${i}"`,x.n)}</div>`}).join('');
   $('cnt').textContent=n===t?`${t} op het rad. Tik er een aan om hem eraf te halen.`:`${n} van de ${t} op het rad`;
-  allc();$('auto').checked=!!cur.auto;$('snd').checked=S.snd;
+  allc();$('odds').checked=!!cur.odds;$('oh').hidden=!cur.odds;$('sort').hidden=!cur.mix;$('auto').checked=!!cur.auto;$('snd').checked=S.snd;
   $('back').disabled=n===t;$('spin').disabled=$('spin2').disabled=!n||busy;
 }
 let ac;
@@ -152,19 +206,21 @@ function tick(){
   try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
 }
 function rand(n){const u=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n}
+function pick(o){let v=rand(o.reduce((t,x)=>t+x.p,0));return o.findIndex(x=>(v-=x.p)<0)}
 $('spin').onclick=$('spin2').onclick=()=>{
   if(busy)return;const o=live();if(!o.length)return;
   // Een winnaar die vanzelf verdwijnt, gaat pas nu van het getekende rad: zo zie je de uitslag kloppen.
   wheel();scrollTo({top:0,behavior:'smooth'});
-  const w=cur,k=rand(o.length),a=360/o.length,goal=-(k+.5)*a+(Math.random()-.5)*a*.7,from=rot,to=rot+2160+(((goal-rot)%360)+360)%360;
+  const w=cur,k=pick(o),x0=o[k],goal=-(x0.a+x0.b)/2+(Math.random()-.5)*(x0.b-x0.a)*.7,from=rot,to=rot+2160+(((goal-rot)%360)+360)%360;
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:5000;
   busy=true;won=null;$('off').hidden=true;$('win').textContent='';$('msg').textContent='Het rad draait…';$('spin').disabled=$('spin2').disabled=true;
-  let t0,last=Math.floor(from/a),lt=0;
+  const at=v=>{const d=((-v)%360+360)%360;return o.findIndex(x=>d<x.b)};
+  let t0,last=at(from),lt=0;
   const step=t=>{
     if(cur!==w||view!=='play'){busy=false;if(view==='play')list();return}
     t0=t0??t;const p=Math.min(1,(t-t0)/T);rot=from+(to-from)*(1-Math.pow(1-p,4));
     $('rad').style.transform=`rotate(${rot}deg)`;
-    const s=Math.floor(rot/a);if(s!==last&&t-lt>45){tick();lt=t}last=s;
+    const s=at(rot);if(s!==last&&t-lt>45){tick();lt=t}last=s;
     if(p<1)return requestAnimationFrame(step);
     rot=to%360;busy=false;won=o[k].i;const x=cur.items[won];
     $('msg').textContent=x.g>=0?cur.groups[x.g]:'Het is geworden:';$('win').textContent=x.n;
@@ -207,15 +263,32 @@ $('cno').onclick=()=>$('crop').close();
 $('cok').onclick=()=>{const old=cur.pic;cur.pic=cv.toDataURL('image/jpeg',.85);const ok=save();if(!ok)cur.pic=old;$('crop').close();photo();if(!busy)wheel();if(!ok)$('err').textContent='Er is geen ruimte meer voor deze foto. Haal eerst een foto van een ander rad weg.'};
 $('nopic').onclick=()=>{delete cur.pic;save();photo();if(!busy)wheel()};
 
+const change1=()=>{const y=scrollY;save();list();if(!busy){wheel();$('off').hidden=true}scrollTo(0,y)};
 const change=()=>{save();$('off').hidden=true;list();wheel()};
 $('new').onclick=()=>{cur=null;show('edit')};
 $('cards').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=S.w.find(w=>w.id===b.dataset.id);show(cur.items.length?'play':'edit')};
 $('name').oninput=$('txt').oninput=typed;
 $('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('txt').focus()}};
+$('lists').onchange=e=>{const l=S.l.find(l=>l.id===e.target.dataset.l);if(l){use(l,e.target.checked);const b=document.querySelector(`[data-l="${l.id}"]`);if(b)b.focus()}};
+$('lists').onclick=e=>{const l=S.l.find(l=>l.id===e.target.dataset.e);if(l)openList(l,l.name,l.text)};
+$('refruit').onclick=()=>{S.l.unshift(fruit());save();lists()};
+$('keep').onclick=()=>openList(null,$('name').value.trim(),$('txt').value.trim());
+$('keep2').onclick=()=>openList(null,cur.name,cur.text.trim());
+$('lname').oninput=$('ltxt').oninput=lcheck;$('lno').onclick=()=>$('ld').close();
+$('lok').onclick=()=>{
+  const d=same(),l=le||d||{id:uid()},set={...(l.set||{})};if(!le&&cur)cur.items.forEach(x=>set[x.n]={c:x.c,o:x.o});
+  if(le&&d)S.l=S.l.filter(x=>x!==d);
+  Object.assign(l,{name:$('lname').value.trim(),text:$('ltxt').value.trim(),set});if(!S.l.includes(l))S.l.push(l);
+  const ok=save();$('ld').close();if(view==='edit')lists();else $('err').textContent=ok?'Bewaard. Je kunt deze lijst nu aanvinken in elk rad.':'Bewaren is niet gelukt: er is geen ruimte meer.'};
+$('ldel').onclick=e=>{if(e.target.textContent!=='Zeker weten?'){e.target.textContent='Zeker weten?';return}S.l=S.l.filter(l=>l!==le);save();$('ld').close();lists()};
+$('mix').onclick=()=>{if(busy)return;shuffle(cur);change()};
+$('sort').onclick=()=>{if(busy)return;cur.mix=false;change()};
+$('odds').onchange=e=>{if(busy){e.target.checked=!!cur.odds;return}cur.odds=e.target.checked;change()};
+$('items').oninput=e=>{if(e.target.type==='range')e.target.nextElementSibling.textContent=KANS[+e.target.value+2]};
 $('done').onclick=leave;$('toedit').onclick=()=>show('edit');
 $('off').onclick=()=>{cur.items[won].off=true;$('msg').textContent='Van het rad gehaald';change()};
 $('items').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=cur.items[+b.dataset.i];x.off=!x.off;change();document.querySelector(`[data-i="${b.dataset.i}"]`).focus()};
-$('items').onchange=e=>{const i=e.target.dataset.c;if(i==null)return;cur.items[+i].c=e.target.checked;save();allc()};
+$('items').onchange=e=>{const t=e.target;if(t.type==='range'){if(!busy){if(t.dataset.go!=null)cur.items.forEach(x=>{if(x.g===+t.dataset.go)x.o=+t.value});else cur.items[+t.dataset.o].o=+t.value}change1();return}const i=e.target.dataset.c;if(i==null)return;cur.items[+i].c=e.target.checked;save();allc()};
 $('allc').onclick=()=>{const v=!cur.items.every(x=>x.c);cur.items.forEach(x=>x.c=v);save();list()};
 $('back').onclick=()=>{if(busy)return;cur.items.forEach(x=>x.off=false);change()};
 $('auto').onchange=e=>{cur.auto=e.target.checked;save()};
@@ -225,6 +298,6 @@ $('copy').onclick=()=>{const c=JSON.parse(JSON.stringify(cur));c.id=uid();c.name
 $('del').onclick=()=>$('dlg').showModal();$('no').onclick=()=>$('dlg').close();
 $('yes').onclick=()=>{$('dlg').close();S.w=S.w.filter(w=>w!==cur);save();show('home')};
 // Terugknop van Android: true = afgehandeld, false = app sluiten.
-window.terug=()=>{for(const d of ['dlg','crop'])if($(d).open){$(d).close();return true}if(view==='edit'){leave();return true}if(view==='play'){show('home');return true}return false};
+window.terug=()=>{for(const d of ['dlg','crop','ld'])if($(d).open){$(d).close();return true}if(view==='edit'){leave();return true}if(view==='play'){show('home');return true}return false};
 save();show('home');
 }</script></body></html>
