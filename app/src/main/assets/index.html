@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin the wheel</title>
+<style>
+@font-face{font-family:Lilita;src:url(lilita.woff2)}
+@font-face{font-family:Nunito;src:url(nunito.woff2)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:#ffd23f;color:#2b1747;color-scheme:light;font:700 16px/1.45 Nunito,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:16px 16px 40px}
+h1,h2,.big{font-family:Lilita,sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:34px;overflow-wrap:anywhere}h2{font-size:22px;margin:20px 0 6px}p{margin:6px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;background:#fff;cursor:pointer}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1473c8;outline-offset:2px}
+.go{background:#d81e6b;color:#fff;font:400 21px Lilita,sans-serif;box-shadow:0 4px 0 #970f47;width:100%}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.bar h1{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;padding:14px;border-radius:20px;box-shadow:0 4px 0 #d9a400}
+.card i{flex:none;width:60px;height:60px;border-radius:50%;border:4px solid #2b1747}
+.card b{display:block;font:400 22px/1.1 Lilita,sans-serif;overflow-wrap:anywhere}
+input[type=text],textarea{width:100%;border:3px solid #2b1747;border-radius:16px;background:#fff;padding:12px 14px}
+textarea{display:block;height:46vh;min-height:180px;font-size:19px;line-height:1.6;resize:none}
+label.f{display:block;margin:12px 0 4px}
+.wheel{position:relative;width:min(100%,460px);aspect-ratio:1;margin:22px auto 18px;border-radius:50%;background:#2b1747;padding:3%;box-shadow:0 8px 0 #d9a400}
+#rad{display:block;width:100%;height:100%;border-radius:50%;will-change:transform}
+#rad text{font-family:Nunito,sans-serif;fill:#fff}
+.pin{position:absolute;top:-18px;left:50%;width:44px;margin-left:-22px;z-index:2}
+#spin{position:absolute;inset:0;margin:auto;width:25%;height:25%;padding:0;border-radius:50%;border:5px solid #2b1747;font:400 clamp(18px,5vw,26px) Lilita,sans-serif;opacity:1;background:#fff center/cover}
+#spin.foto{width:36%;height:36%;font-size:0}
+.res{min-height:104px;text-align:center;margin-top:12px}.res .big{font-size:42px;overflow-wrap:anywhere}
+.sw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+input[type=checkbox]{flex:none;width:28px;height:28px;margin:0;accent-color:#d81e6b}
+.list{background:#fff;border-radius:20px;padding:6px 14px;margin-top:8px}
+.it{display:flex;align-items:center;border-bottom:1px solid #eadfc0}.it:last-child{border:0}
+.it button{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 0;background:none;overflow-wrap:anywhere}
+.it button::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:var(--c)}
+.it.off button{text-decoration:line-through;color:#75697f}.it.off button::before{background:#cfc8d6}
+.it label{display:grid;place-items:center;width:64px;height:48px}
+.lh{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-top:22px}.lh h2{margin:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+dialog{border:0;border-radius:20px;padding:20px;max-width:380px;width:92%;color:inherit}dialog::backdrop{background:#2b1747b0}
+dialog h2{margin:0}dialog .row{margin-top:14px}dialog .row button{flex:1;width:auto}
+#dlg #no,#crop #cno{background:#f1ecf5}
+#cv{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:12px auto;border-radius:50%;border:5px solid #2b1747;touch-action:none;cursor:grab}
+#zoom{width:100%;height:44px;accent-color:#d81e6b}
+</style></head><body>
+<canvas id="fx"></canvas>
+
+<main id="home"><h1>Spin the wheel</h1><p>Kies een rad of maak er zelf een.</p>
+<button class="go" id="new">Nieuw leeg rad</button><div id="cards"></div></main>
+
+<main id="edit" hidden><div class="bar"><h1>Rad invullen</h1><button id="done">Klaar</button></div>
+<label class="f" for="name">Naam van het rad</label><input type="text" id="name" maxlength="60" placeholder="Bijvoorbeeld: Wat eten we?" autocomplete="off">
+<label class="f" for="txt">Keuzes, elke regel is er één</label>
+<textarea id="txt" placeholder="Pizza&#10;Pannenkoeken&#10;Friet" autocapitalize="sentences"></textarea>
+<p id="n"></p><p>Tip: begin een regel met # voor een groepje met een eigen kleur, zoals # Toetjes.</p></main>
+
+<main id="play" hidden><div class="bar"><h1 id="title"></h1><button id="toedit">Aanpassen</button></div>
+<div class="wheel"><svg class="pin" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52 4 20a18 18 0 1 1 36 0Z" fill="#fff" stroke="#2b1747" stroke-width="4"/></svg>
+<svg id="rad" viewBox="-200 -200 400 400" aria-hidden="true"></svg><button id="spin">Draai</button></div>
+<button class="go" id="spin2">Draai</button>
+<div class="res"><div aria-live="polite"><p id="msg"></p><div class="big" id="win"></div></div><button id="off" hidden>Haal van het rad</button></div>
+<label class="sw"><input type="checkbox" id="auto">Winnaar gaat vanzelf van het rad</label>
+<label class="sw"><input type="checkbox" id="snd">Tikgeluid en trillen</label>
+<div class="row" style="margin-top:8px"><button id="pic"></button><button id="nopic">Foto weghalen</button><input type="file" id="file" accept="image/*" hidden></div>
+<p id="err" role="alert"></p>
+<div class="lh"><div><h2>Keuzes</h2><span id="cnt"></span></div><span>Confetti</span></div>
+<div class="list" id="items"></div>
+<div class="row" style="margin-top:12px"><button id="allc"></button><button id="back">Alles terug op het rad</button></div>
+<div class="row" style="margin-top:28px"><button id="share">Lijst delen</button><button id="copy">Kopie maken</button><button id="del">Rad verwijderen</button></div></main>
+
+<dialog id="dlg"><h2>Rad verwijderen?</h2><p>Dit kun je niet terugdraaien.</p><div class="row"><button id="no">Houden</button><button class="go" id="yes">Verwijderen</button></div></dialog>
+<dialog id="crop"><h2>Foto bijsnijden</h2><p>Schuif met je vinger, zoom met twee vingers of de balk.</p><canvas id="cv" width="512" height="512"></canvas>
+<input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><div class="row"><button id="cno">Annuleren</button><button class="go" id="cok">Gebruiken</button></div></dialog>
+
+<script>{
+const $=i=>document.getElementById(i);
+const G=['#5f6b76','#1f78c8','#5a41c4','#b0269b','#c9252b','#b85400','#0b7f78','#3a7d1e'];
+const R=['#d81e6b','#c94f00','#1f78c8','#3a7d1e','#7a3fd0','#0b7f78','#c9252b','#a86400'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const START=[['Common','Rocket 🚀,Spin,Blade,Spring,Bomb,Smoke,Spike'],['Uncommon','Flame,Ice,Sand,Dark,Eagle'],['Rare','Diamond,Light,Rubber,Ghost,Magma'],
+['Legendary','Quake,Buddha,Love,Creation,Spider,Sound,Phoenix,Portal,Lightning,Pain,Blizzard'],
+['Mythical','Gravity,Mammoth,T-Rex,Dough,Shadow,Venom,Gas,Spirit,Tiger,Yeti,Magnet,Kitsune,Control,Dragon 🐉']].map(g=>'# '+g[0]+'\n'+g[1].split(',').join('\n')).join('\n');
+// Tekst -> keuzes. Vinkjes van keuzes die er al stonden (base) blijven bewaard.
+function parse(t,base=[]){
+  const out=[],groups=[];let g=-1;
+  for(let l of t.split('\n')){
+    l=l.trim();if(!l)continue;
+    if(l[0]==='#'){const h=l.replace(/^#+\s*/,'');if(h){groups.push(h);g=groups.length-1}continue}
+    l=l.replace(/^(\d+[.)]|[-•*])\s+/,'');if(l)out.push({n:l,g});
+  }
+  const used=new Set(),hit=new Set();
+  out.forEach((x,k)=>{const i=base.findIndex((b,i)=>b.n===x.n&&!used.has(i));if(i>=0){used.add(i);hit.add(k);x.c=base[i].c;x.off=base[i].off}});
+  out.forEach((x,i)=>{if(!hit.has(i)&&base.length===out.length&&!used.has(i)){x.c=base[i].c;x.off=base[i].off}x.c=!!x.c;x.off=!!x.off});
+  return {items:out,groups};
+}
+let bits=[],run=false;
+let S,cur=null,base=[],busy=false,won=null,rot=0,view='home';
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,7);
+const make=(name,text)=>({id:uid(),name,text,auto:false,...parse(text)});
+try{S=JSON.parse(localStorage.getItem('rad'))}catch(e){}
+if(!S||!Array.isArray(S.w)){const w=make('Fruit draaien',START);w.items.forEach(x=>x.c=x.g===4);S={snd:true,w:[w]}}
+const save=()=>{try{localStorage.setItem('rad',JSON.stringify(S));return true}catch(e){return false}};
+const live=()=>cur.items.map((x,i)=>({...x,i})).filter(x=>!x.off);
+const col=(x,i,n)=>x.g>=0?G[x.g%8]:R[i===n-1&&n%8===1&&n>1?3:i%8];
+const color=(w,i)=>col(w.items[i],i,w.items.length);
+
+function show(v){view=v;bits=[];for(const k of ['home','edit','play'])$(k).hidden=k!==v;scrollTo(0,0);({home,edit,play})[v]()}
+function home(){
+  cur=null;
+  $('cards').innerHTML=S.w.map(w=>{const n=w.items.length,c=w.items.map((x,i)=>`${color(w,i)} ${i*360/n}deg ${(i+1)*360/n}deg`).join();
+    return `<button class="card" data-id="${w.id}"><i style="background:${w.pic?`url(${w.pic}) center/cover`:n?`conic-gradient(${c})`:'#eee'}"></i><span><b>${esc(w.name||'Rad zonder naam')}</b>${n===1?'1 keuze':n+' keuzes'}</span></button>`}).join('');
+}
+function edit(){base=cur?cur.items.map(x=>({...x})):[];$('name').value=cur?cur.name:'';$('txt').value=cur?cur.text:'';num();$('txt').focus()}
+function num(){const n=parse($('txt').value).items.length;$('n').textContent=n===1?'1 keuze':n+' keuzes'}
+// Tijdens het typen wordt alles meteen bewaard.
+function typed(){
+  const name=$('name').value.trim(),text=$('txt').value;num();
+  if(!cur){if(!name&&!text.trim())return;cur=make('','');S.w.unshift(cur)}
+  Object.assign(cur,{name,text},parse(text,base));save();
+}
+function leave(){if(cur&&!cur.name&&!cur.items.length&&!cur.pic){S.w=S.w.filter(w=>w!==cur);save();cur=null}show(cur&&cur.items.length?'play':'home')}
+const pt=(d,r)=>{const a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)};
+function wheel(){
+  const o=live(),n=o.length,a=360/(n||1),fs=Math.min(19,1181/(n||1)*.56),room=cur.pic?108:134;
+  const cut=s=>{const c=Array.from(s),m=Math.max(3,Math.floor(room/(fs*.56)));return esc(c.length>m?c.slice(0,m-1).join('')+'…':s)};
+  $('rad').innerHTML=n<2?`<circle r="200" fill="${n?color(cur,o[0].i):'#8b7f97'}"/>${n?`<text y="-110" text-anchor="middle" font-size="19">${cut(o[0].n)}</text>`:''}`:
+  o.map((x,k)=>{const d=`M0 0L${pt(k*a,200)}A200 200 0 0 1 ${pt((k+1)*a,200)}Z`;
+    return `<path class="s" d="${d}" fill="${col(x,k,n)}" stroke="#fff" stroke-width="${n>80?.4:1.5}"/>`+(x.g>=0&&k%2?`<path d="${d}" fill="#0003"/>`:'')+(fs<4?'':`<text font-size="${fs.toFixed(1)}" transform="rotate(${(k+.5)*a-90}) translate(190 0)" text-anchor="end" dominant-baseline="central">${cut(x.n)}</text>`)}).join('');
+}
+function photo(){
+  $('spin').classList.toggle('foto',!!cur.pic);$('spin').style.backgroundImage=cur.pic?`url(${cur.pic})`:'';$('spin').setAttribute('aria-label','Draai');
+  $('spin2').hidden=!cur.pic;$('nopic').hidden=!cur.pic;$('pic').textContent=cur.pic?'Andere foto':'Foto in het midden';$('err').textContent='';
+}
+function play(){won=null;rot=0;$('rad').style.transform='';$('title').textContent=cur.name||'Rad zonder naam';$('msg').textContent='Druk op Draai';$('win').textContent='';$('off').hidden=true;photo();list();wheel()}
+const allc=()=>$('allc').textContent=cur.items.every(x=>x.c)?'Confetti nergens':'Confetti bij alles';
+function list(){
+  const n=live().length,t=cur.items.length;let g=-1;
+  $('items').innerHTML=cur.items.map((x,i)=>{const h=x.g!==g&&x.g>=0?`<h2>${esc(cur.groups[x.g])}</h2>`:'';g=x.g;
+    return h+`<div class="it${x.off?' off':''}" style="--c:${color(cur,i)}"><button data-i="${i}" aria-pressed="${!x.off}">${esc(x.n)}</button><label><input type="checkbox" data-c="${i}" aria-label="Confetti bij ${esc(x.n)}"${x.c?' checked':''}></label></div>`}).join('');
+  $('cnt').textContent=n===t?`${t} op het rad. Tik er een aan om hem eraf te halen.`:`${n} van de ${t} op het rad`;
+  allc();$('auto').checked=!!cur.auto;$('snd').checked=S.snd;
+  $('back').disabled=n===t;$('spin').disabled=$('spin2').disabled=!n||busy;
+}
+let ac;
+function tick(){
+  if(!S.snd)return;
+  try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=950;v.gain.setValueAtTime(.18,t);v.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.05)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
+}
+function rand(n){const u=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n}
+$('spin').onclick=$('spin2').onclick=()=>{
+  if(busy)return;const o=live();if(!o.length)return;
+  // Een winnaar die vanzelf verdwijnt, gaat pas nu van het getekende rad: zo zie je de uitslag kloppen.
+  wheel();scrollTo({top:0,behavior:'smooth'});
+  const w=cur,k=rand(o.length),a=360/o.length,goal=-(k+.5)*a+(Math.random()-.5)*a*.7,from=rot,to=rot+2160+(((goal-rot)%360)+360)%360;
+  const T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:5000;
+  busy=true;won=null;$('off').hidden=true;$('win').textContent='';$('msg').textContent='Het rad draait…';$('spin').disabled=$('spin2').disabled=true;
+  let t0,last=Math.floor(from/a),lt=0;
+  const step=t=>{
+    if(cur!==w||view!=='play'){busy=false;if(view==='play')list();return}
+    t0=t0??t;const p=Math.min(1,(t-t0)/T);rot=from+(to-from)*(1-Math.pow(1-p,4));
+    $('rad').style.transform=`rotate(${rot}deg)`;
+    const s=Math.floor(rot/a);if(s!==last&&t-lt>45){tick();lt=t}last=s;
+    if(p<1)return requestAnimationFrame(step);
+    rot=to%360;busy=false;won=o[k].i;const x=cur.items[won];
+    $('msg').textContent=x.g>=0?cur.groups[x.g]:'Het is geworden:';$('win').textContent=x.n;
+    if(x.c)confetti();
+    if(cur.auto){x.off=true;save();$('msg').textContent+=' (is nu van het rad)'}else $('off').hidden=false;
+    list();
+  };requestAnimationFrame(step);
+};
+function confetti(){
+  const c=$('fx'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');
+  for(let i=0;i<170;i++){const l=i%2;bits.push({x:l?-10:W+10,y:H*.55,vx:(l?1:-1)*(2+Math.random()*W/45),vy:-6-Math.random()*H/55,r:Math.random()*6,s:6+Math.random()*7,c:['#d81e6b','#1f78c8','#ff8a1f','#38a01f','#7a3fd0','#ffffff','#12b5a8'][i%7]})}
+  if(S.snd)try{navigator.vibrate&&navigator.vibrate([60,50,120])}catch(e){}
+  if(run)return;run=true;let was=performance.now();
+  const f=t=>{const k=Math.min(3,Math.max(0,(t-was)/16.7));was=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+    for(const b of bits){b.vy=Math.min(b.vy+.32*k,6);b.vx*=Math.pow(.985,k);b.x+=b.vx*k;b.y+=b.vy*k;b.r+=.13*k;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.r*2));x.fillStyle=b.c;x.fillRect(-b.s/2,-b.s/3,b.s,b.s*.65);x.restore()}
+    bits=bits.filter(b=>b.y<H+20);if(bits.length)requestAnimationFrame(f);else{run=false;x.clearRect(0,0,W,H)}};
+  requestAnimationFrame(f);
+}
+// Foto bijsnijden: (px,py) = verschuiving van het midden, z = zoom boven op "vult de cirkel net".
+let img=null,z=1,px=0,py=0;const N=512,ptr=new Map();
+function crop(){
+  const s=N/Math.min(img.naturalWidth,img.naturalHeight)*z,w=img.naturalWidth*s,h=img.naturalHeight*s,mx=(w-N)/2,my=(h-N)/2;
+  px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py));
+  const x=$('cv').getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(img,(N-w)/2+px,(N-h)/2+py,w,h);$('zoom').value=z;
+}
+function zoomTo(v){v=Math.max(1,Math.min(5,v));px*=v/z;py*=v/z;z=v;crop()}
+$('pic').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').textContent='';
+  const u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{img=i;z=1;px=py=0;ptr.clear();$('crop').showModal();crop()};
+  i.onerror=()=>{URL.revokeObjectURL(u);$('err').textContent='Deze foto kan niet worden geopend. Kies een andere.'};i.src=u};
+$('zoom').oninput=e=>zoomTo(+e.target.value);
+const cv=$('cv'),dist=()=>{const [a,b]=[...ptr.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p||!img)return;const q={x:e.clientX,y:e.clientY},k=N/cv.clientWidth/Math.min(2,ptr.size);
+  const d0=ptr.size===2?dist():0;ptr.set(e.pointerId,q);px+=(q.x-p.x)*k;py+=(q.y-p.y)*k;if(d0>0)zoomTo(z*dist()/d0);else crop()};
+cv.onpointerup=cv.onpointercancel=e=>ptr.delete(e.pointerId);
+$('crop').onclose=()=>{if(img)URL.revokeObjectURL(img.src);img=null};
+$('cno').onclick=()=>$('crop').close();
+$('cok').onclick=()=>{const old=cur.pic;cur.pic=cv.toDataURL('image/jpeg',.85);const ok=save();if(!ok)cur.pic=old;$('crop').close();photo();if(!busy)wheel();if(!ok)$('err').textContent='Er is geen ruimte meer voor deze foto. Haal eerst een foto van een ander rad weg.'};
+$('nopic').onclick=()=>{delete cur.pic;save();photo();if(!busy)wheel()};
+
+const change=()=>{save();$('off').hidden=true;list();wheel()};
+$('new').onclick=()=>{cur=null;show('edit')};
+$('cards').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;cur=S.w.find(w=>w.id===b.dataset.id);show(cur.items.length?'play':'edit')};
+$('name').oninput=$('txt').oninput=typed;
+$('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('txt').focus()}};
+$('done').onclick=leave;$('toedit').onclick=()=>show('edit');
+$('off').onclick=()=>{cur.items[won].off=true;$('msg').textContent='Van het rad gehaald';change()};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=cur.items[+b.dataset.i];x.off=!x.off;change();document.querySelector(`[data-i="${b.dataset.i}"]`).focus()};
+$('items').onchange=e=>{const i=e.target.dataset.c;if(i==null)return;cur.items[+i].c=e.target.checked;save();allc()};
+$('allc').onclick=()=>{const v=!cur.items.every(x=>x.c);cur.items.forEach(x=>x.c=v);save();list()};
+$('back').onclick=()=>{if(busy)return;cur.items.forEach(x=>x.off=false);change()};
+$('auto').onchange=e=>{cur.auto=e.target.checked;save()};
+$('snd').onchange=e=>{S.snd=e.target.checked;save()};
+$('share').onclick=()=>{if(window.Android)Android.deel(cur.name||'Spin the wheel',cur.text)};
+$('copy').onclick=()=>{const c=JSON.parse(JSON.stringify(cur));c.id=uid();c.name=(cur.name||'Rad')+' (kopie)';S.w.unshift(c);if(!save()){delete c.pic;save()}cur=c;show('play')};
+$('del').onclick=()=>$('dlg').showModal();$('no').onclick=()=>$('dlg').close();
+$('yes').onclick=()=>{$('dlg').close();S.w=S.w.filter(w=>w!==cur);save();show('home')};
+// Terugknop van Android: true = afgehandeld, false = app sluiten.
+window.terug=()=>{for(const d of ['dlg','crop'])if($(d).open){$(d).close();return true}if(view==='edit'){leave();return true}if(view==='play'){show('home');return true}return false};
+save();show('home');
+}</script></body></html>
