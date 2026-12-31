@@ -63,6 +63,10 @@ button{background:linear-gradient(#fff,#fff3d6);box-shadow:inset 0 2px 0 #fff,in
 .card{border:0}.it button,.it button:active{background:none;box-shadow:none}
 input[type=text],textarea{border-color:#b8650b;box-shadow:inset 0 3px 8px #8a350030}
 .card i{width:68px;height:68px;border:0;box-shadow:inset 0 0 0 5px #e5a21f,inset 0 0 0 6px #7a4300,inset 0 6px 12px #0006,0 3px 8px #8a350080}
+.bar{gap:12px}.bar h1{font-size:28px}.bar button{flex:none}
+.exit{width:56px;height:56px;padding:0;border-radius:50%;border:4px solid transparent;display:grid;place-items:center;background:radial-gradient(circle at 35% 22%,#a6f58a,#35b01c 50%,#14700a) padding-box,conic-gradient(#fff6c9,#c47d12,#ffe58f,#8a4f07,#fff2b8,#d9971f,#7a4300,#ffe58f,#fff6c9) border-box;box-shadow:0 4px 8px #6b1d0090,0 0 0 1.5px #5c3200,inset 0 -3px 5px #0b4a0480}
+.exit svg{width:36px;height:36px;fill:#fff;filter:drop-shadow(0 2px 1px #0b4a04b0)}.exit path{fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}.exit .limb{stroke-width:4.2}.exit .door{stroke-width:3.4;opacity:.85}
+.exit:active{transform:scale(.92)}.exit:active svg{transform:translateX(-4px)}
 .wheel{background:none;box-shadow:none;padding:0;margin:26px auto 14%;isolation:isolate;border-radius:0}
 .wheel::before{content:"";position:absolute;inset:1.5%;border-radius:50%;box-shadow:0 18px 34px #6b1d0099,0 0 60px 14px #fffbd0c0;z-index:-1}
 .wheel>svg.r{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -92,14 +96,14 @@ input[type=text],textarea{border-color:#b8650b;box-shadow:inset 0 3px 8px #8a350
 <main id="home"><h1>Spin the wheel</h1><div class="wheel hero" aria-hidden="true"><div class="face"></div><div class="gloss"></div><div class="cap"></div></div><p>Kies een rad of maak er zelf een.</p>
 <button class="go" id="new">Nieuw leeg rad</button><div id="cards"></div></main>
 
-<main id="edit" hidden><div class="bar"><h1>Rad invullen</h1><button id="done">Klaar</button></div>
+<main id="edit" hidden><div class="bar"><button class="exit" aria-label="Terug naar het beginscherm"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="door" d="M15 7H7v34h8"/><circle cx="26" cy="10.500" r="4.600"/><path d="M27.500 18.500 30 28"/><path class="limb" d="m27 19-6.500 4-4.500-4M28 19l7 3 2 5.500M30 28l-7 3.500V40M30 28l5 6.500h7"/></svg></button><h1>Rad invullen</h1><button id="done">Klaar</button></div>
 <label class="f" for="name">Naam van het rad</label><input type="text" id="name" maxlength="60" placeholder="Bijvoorbeeld: Wat eten we?" autocomplete="off">
 <p style="margin-top:14px">Bewaarde lijsten: vink aan om ze erin te zetten</p><div class="list" id="lists"></div><button id="refruit" style="margin-top:8px">Fruitlijst terugzetten</button>
 <label class="f" for="txt">Keuzes, elke regel is er één</label>
 <textarea id="txt" placeholder="Pizza&#10;Pannenkoeken&#10;Friet" autocapitalize="sentences"></textarea>
 <p id="n"></p><button id="keep">Deze lijst bewaren</button><p>Tip: begin een regel met # voor een groepje met een eigen kleur, zoals # Toetjes.</p></main>
 
-<main id="play" hidden><div class="bar"><h1 id="title"></h1><button id="toedit">Aanpassen</button></div>
+<main id="play" hidden><div class="bar"><button class="exit" aria-label="Terug naar het beginscherm"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="door" d="M15 7H7v34h8"/><circle cx="26" cy="10.500" r="4.600"/><path d="M27.500 18.500 30 28"/><path class="limb" d="m27 19-6.500 4-4.500-4M28 19l7 3 2 5.500M30 28l-7 3.500V40M30 28l5 6.500h7"/></svg></button><h1 id="title"></h1><button id="toedit">Aanpassen</button></div>
 <div class="wheel" id="wh"><svg id="rad" viewBox="-200 -200 400 400" aria-hidden="true"></svg><div class="gloss"></div><button id="spin">Draai</button></div>
 <button class="go" id="spin2">Draai</button>
 <div class="res"><div aria-live="polite"><p id="msg"></p><div class="big" id="win"></div></div><button id="off" hidden>Haal van het rad</button></div>
@@ -335,6 +339,7 @@ $('mix').onclick=()=>{if(busy)return;shuffle(cur);change()};
 $('sort').onclick=()=>{if(busy)return;cur.mix=false;change()};
 $('odds').onchange=e=>{if(busy){e.target.checked=!!cur.odds;return}cur.odds=e.target.checked;change()};
 $('items').oninput=e=>{if(e.target.type==='range')e.target.nextElementSibling.textContent=KANS[+e.target.value+2]};
+document.querySelectorAll('.exit').forEach(b=>b.onclick=()=>{if(view==='edit')leave();show('home')});
 $('done').onclick=leave;$('toedit').onclick=()=>show('edit');
 $('off').onclick=()=>{cur.items[won].off=true;$('msg').textContent='Van het rad gehaald';change()};
 $('items').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=cur.items[+b.dataset.i];x.off=!x.off;change();document.querySelector(`[data-i="${b.dataset.i}"]`).focus()};
